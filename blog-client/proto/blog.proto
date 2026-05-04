@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+package blog;
+
+
+service BlogService {
+    // Auth
+    rpc Register(RegisterRequest) returns (AuthResponse);
+    rpc Login(LoginRequest) returns (AuthResponse);
+
+    // Posts CRUD
+    rpc CreatePost(CreatePostRequest) returns (PostResponse);
+    rpc GetPost(GetPostRequest) returns (PostResponse);
+    rpc UpdatePost(UpdatePostRequest) returns (PostResponse);
+    rpc DeletePost(DeletePostRequest) returns (google.protobuf.Empty);
+    rpc ListPosts(ListPostsRequest) returns (ListPostsResponse);
+}
+
+
+message RegisterRequest {
+    string email = 1;
+    string password = 2;
+    string username = 3;
+}
+
+message LoginRequest {
+    string username = 1;
+    string password = 2;
+}
+
+message AuthResponse {
+    string token = 1;
+    User user = 2;
+}
+
+message User {
+    int64 id = 1;
+
+    string username = 2;
+    string email = 3;
+
+    google.protobuf.Timestamp created_at = 4;
+}
+
+message CreatePostRequest {
+    string title = 1;
+    string content = 2;
+}
+
+message GetPostRequest {
+    int64 id = 1;
+}
+
+message UpdatePostRequest {
+    int64 id = 1;
+    string title = 2;
+    string content = 3;
+}
+
+message DeletePostRequest {
+    int64 id = 1;
+}
+
+message PostResponse {
+    Post post = 1;
+}
+
+message ListPostsRequest {
+    uint64 limit = 1;
+    uint64 offset = 2;
+}
+
+message ListPostsResponse {
+    repeated Post posts = 1;
+    uint64 total = 2;
+    uint64 limit = 3;
+    uint64 offset = 4;
+}
+
+message Post {
+    int64 id = 1;
+    int64 author_id = 2;
+
+    string title = 3;
+    string content = 4;
+
+    google.protobuf.Timestamp created_at = 5;
+    google.protobuf.Timestamp updated_at = 6;
+}

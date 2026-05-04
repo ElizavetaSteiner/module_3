@@ -1,0 +1,7 @@
+[workspace]
+members = [
+    "blog-server",
+    "blog-client",
+    "blog-cli",
+    "blog-wasm"
+]
