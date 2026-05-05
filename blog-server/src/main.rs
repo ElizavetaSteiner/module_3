@@ -13,6 +13,7 @@ pub mod data;
 pub mod domain;
 pub mod infrastructure;
 pub mod presentation;
+pub mod tests;
 
 pub mod blog {
     tonic::include_proto!("blog");

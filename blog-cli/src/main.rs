@@ -1,3 +1,5 @@
+use std::{fs, path::Path};
+
 use anyhow::Ok;
 use blog_client::{BlogClient, Transport};
 use clap::{Parser, Subcommand};
@@ -89,15 +91,19 @@ async fn main() -> anyhow::Result<()> {
     match cli.command {
         Commands::Register { username, email, password } => {
             let res = client.register(username, email, password).await?;
+            save_token(&res.token)?;
             println!("registered user:");
             println!("{}", serde_json::to_string_pretty(&res)?);
         }
         Commands::Login { username, password } => {
             let res = client.login(username, password).await?;
+            save_token(&res.token)?;
             println!("logged in:");
             println!("{}", serde_json::to_string_pretty(&res)?);
         }
         Commands::Create { title, content } => {
+            let token = load_token()?;
+            client.set_token(token).await;
             let post = client.create_post(title, content).await?;
             println!("post created:");
             println!("{}", serde_json::to_string_pretty(&post)?);
@@ -107,11 +113,15 @@ async fn main() -> anyhow::Result<()> {
             println!("{}", serde_json::to_string_pretty(&post)?);
         }
         Commands::Update { id, title, content } => {
+            let token = load_token()?;
+            client.set_token(token).await;
             let post = client.update_post(id, title, content).await?;
             println!("post updated:");
             println!("{}", serde_json::to_string_pretty(&post)?);
         }
         Commands::Delete { id } => {
+            let token = load_token()?;
+            client.set_token(token).await;
             client.delete_post(id).await?;
             println!("post {id} deleted");
         }
@@ -121,4 +131,15 @@ async fn main() -> anyhow::Result<()> {
         }
     };
     Ok(())
+}
+
+fn save_token(token: &str) -> anyhow::Result<()> {
+    let path = Path::new(".blog_token");
+    fs::write(path, token)?;
+    Ok(())
+}
+
+fn load_token() -> anyhow::Result<String> {
+    let token = std::fs::read_to_string(".blog_token")?;
+    Ok(token.trim().to_string())
 }
